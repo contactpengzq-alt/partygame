@@ -1,0 +1,109 @@
+!DOCTYPE html
+html lang=zh-Hant
+head
+    meta charset=UTF-8
+    meta name=viewport content=width=device-width, initial-scale=1.0
+    title憤怒的大叔 - 網頁版title
+    style
+        body { font-family Arial, sans-serif; text-align center; background-color #f0f0f0; margin 0; padding 20px; }
+        h1 { color #333; }
+        #game-board { 
+            display grid; 
+            grid-template-columns repeat(4, 1fr); 
+            gap 10px; 
+            max-width 400px; 
+            margin 20px auto; 
+        }
+        .slot { 
+            aspect-ratio 1; 
+            background-color #ddd; 
+            border 2px solid #bbb; 
+            border-radius 10px; 
+            cursor pointer; 
+            display flex; 
+            align-items center; 
+            justify-content center; 
+            font-size 24px; 
+            transition transform 0.1s;
+        }
+        .slotactive { transform scale(0.9); }
+        .slot.safe { background-color #fff; border-color #eee; cursor default; }
+        #message { font-size 20px; font-weight bold; margin-top 20px; height 30px; }
+        #restart-btn { margin-top 20px; padding 10px 20px; font-size 16px; cursor pointer; display none; }
+        
+         驚嚇效果 
+        .scary-face {
+            position fixed; top 0; left 0; width 100vw; height 100vh;
+            background-color red; color white; display none;
+            flex-direction column; align-items center; justify-content center;
+            font-size 100px; z-index 100;
+        }
+    style
+head
+body
+
+    h1?? 憤怒的大叔 ??h1
+    p輪流點擊方塊，點到大叔的人就輸了！p
+    
+    div id=game-boarddiv
+    div id=messagediv
+    button id=restart-btn onclick=initGame()重新開始button
+
+    div id=scary-layer class=scary-face onclick=closeScary()
+        ??brspan style=font-size 30px;大叔生氣了！span
+    div
+
+    script
+        const totalSlots = 12;
+        let trapIndex;
+        let isGameOver = false;
+
+        function initGame() {
+            const board = document.getElementById('game-board');
+            const message = document.getElementById('message');
+            const restartBtn = document.getElementById('restart-btn');
+            
+            board.innerHTML = '';
+            message.innerText = '準備好了嗎？開始點擊！';
+            restartBtn.style.display = 'none';
+            isGameOver = false;
+            
+             隨機設定地雷
+            trapIndex = Math.floor(Math.random()  totalSlots);
+
+            for (let i = 0; i  totalSlots; i++) {
+                const slot = document.createElement('div');
+                slot.classList.add('slot');
+                slot.innerText = ??;
+                slot.onclick = () = handleButtonClick(i, slot);
+                board.appendChild(slot);
+            }
+        }
+
+        function handleButtonClick(index, element) {
+            if (isGameOver  element.classList.contains('safe')) return;
+
+            if (index === trapIndex) {
+                 中獎！
+                isGameOver = true;
+                document.getElementById('scary-layer').style.display = 'flex';
+                document.getElementById('message').innerText = '?? 你輸了！';
+                document.getElementById('restart-btn').style.display = 'inline-block';
+                 這裡可以加上震動 API (手機版有效)
+                if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+            } else {
+                 安全
+                element.classList.add('safe');
+                element.innerText = ??;
+                element.style.opacity = 0.3;
+            }
+        }
+
+        function closeScary() {
+            document.getElementById('scary-layer').style.display = 'none';
+        }
+
+        initGame();
+    script
+body
+html
